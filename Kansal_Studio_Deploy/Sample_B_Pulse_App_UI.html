@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse — app UI sample by Kansal Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07080A; --panel:#0E1013; --surface:#121418; --surface2:#171A1F;
+    --line:rgba(255,255,255,.09); --text:#F2F4F7; --muted:#8A93A0;
+    --lime:#C6F24E; --cyan:#6EE7F9; --amber:#F5B95C;
+    --grot:"Space Grotesk","Inter",system-ui,sans-serif;
+    --text-f:"Inter",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--text-f);
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:1280px;margin:0 auto;padding:40px 20px 60px}
+  .top{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-end;
+       border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:34px}
+  .kicker{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);font-weight:600}
+  h1{font-family:var(--grot);font-size:clamp(26px,5vw,40px);margin:10px 0 6px;letter-spacing:-.02em;line-height:1.1}
+  .sub{color:var(--muted);font-size:14px;max-width:52ch}
+  .tokens{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .tok{display:flex;align-items:center;gap:7px}
+  .sw{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.16)}
+
+  .board{display:grid;grid-template-columns:1fr;gap:34px}
+  .cell{display:flex;flex-direction:column;gap:12px;align-items:center}
+  .label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);align-self:flex-start}
+  .phone{width:390px;height:844px;background:var(--panel);border-radius:38px;border:1px solid rgba(255,255,255,.12);
+         position:relative;overflow:hidden;flex:none;
+         box-shadow:0 40px 80px -30px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.03)}
+  .scroll{position:absolute;inset:0;overflow:hidden}
+  .status{height:48px;display:flex;align-items:flex-end;justify-content:space-between;
+          padding:0 26px 8px;font-size:12px;color:#D6DAE1;font-weight:600}
+  .status .dots{display:flex;gap:5px;align-items:center}
+  .status .b{width:17px;height:9px;border:1px solid #D6DAE1;border-radius:2.5px;position:relative}
+  .status .b::after{content:"";position:absolute;inset:1.5px;right:5px;background:#D6DAE1;border-radius:1px}
+  .pad{padding:0 22px}
+  .h1s{font-family:var(--grot);font-size:30px;line-height:1.12;letter-spacing:-.02em;margin:0}
+  .h2s{font-family:var(--grot);font-size:21px;line-height:1.2;letter-spacing:-.01em;margin:0}
+  .muted{color:var(--muted)}
+  .glass{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+         border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(8px)}
+  .btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:16px;
+       background:var(--lime);color:#0A0B0D;font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;
+        border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .chip.on{background:var(--lime);color:#0A0B0D;border-color:var(--lime);font-weight:600}
+
+  /* onboarding */
+  .onb{position:absolute;inset:0;padding:0 24px;
+       background:radial-gradient(120% 70% at 80% 0%,rgba(198,242,78,.18),transparent 55%),
+                  radial-gradient(90% 60% at 10% 100%,rgba(110,231,249,.13),transparent 60%)}
+  .orb{position:absolute;width:300px;height:300px;border-radius:50%;right:-90px;top:80px;
+       background:conic-gradient(from 210deg,rgba(198,242,78,.5),rgba(110,231,249,.25),transparent 70%);
+       filter:blur(38px)}
+  .logo{display:flex;align-items:center;gap:9px;font-family:var(--grot);font-weight:700;font-size:17px;letter-spacing:-.01em}
+  .logo i{width:26px;height:26px;border-radius:9px;background:var(--lime);display:block;
+          position:relative}
+  .logo i::after{content:"";position:absolute;left:8px;top:5px;width:9px;height:16px;
+                 background:#0A0B0D;clip-path:polygon(0 0,100% 42%,45% 52%,100% 62%,0 100%,28% 52%)}
+
+  /* ring */
+  .ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;
+        background:conic-gradient(var(--lime) 0 78%, rgba(255,255,255,.09) 78% 100%)}
+  .ring .in{width:96px;height:96px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
+  .big{font-family:var(--grot);font-size:26px;letter-spacing:-.02em;line-height:1}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .list{display:flex;flex-direction:column}
+  .li{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .li:last-child{border-bottom:0}
+  .ico{width:38px;height:38px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;
+       font-family:var(--grot);font-size:13px;color:var(--lime);flex:none}
+  .t{font-size:14px;font-weight:600}
+  .s{font-size:11.5px;color:var(--muted)}
+
+  .nav{position:absolute;left:16px;right:16px;bottom:16px;height:64px;border-radius:22px;
+       background:rgba(18,20,24,.92);border:1px solid var(--line);backdrop-filter:blur(14px);
+       display:flex;align-items:center;justify-content:space-around;padding:0 8px}
+  .nav a{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--muted)}
+  .nav a.on{background:rgba(198,242,78,.12);color:var(--lime)}
+  .nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .main{padding-bottom:112px}
+
+  .bars{display:flex;align-items:flex-end;gap:10px;height:120px}
+  .bars div{flex:1;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,rgba(198,242,78,.85),rgba(198,242,78,.25))}
+  .bars div.dim{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05))}
+  .days{display:flex;gap:10px;margin-top:8px}
+  .days span{flex:1;text-align:center;font-size:10.5px;color:var(--muted)}
+  .stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  @media(min-width:820px){ .board{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center} }
+  @media(min-width:1240px){ .board{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media(max-width:460px){
+    .phone{transform:scale(.88);transform-origin:top center;margin-bottom:-100px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <div class="kicker">Concept sample · Kansal Studio</div>
+      <h1>Pulse — gym &amp; class booking app</h1>
+      <p class="sub">Six screens, one direction: near-black surfaces, a single lime accent, glass cards and big numbers. Built as a design reference for the coding step.</p>
+    </div>
+    <div class="tokens">
+      <div class="tok"><span class="sw" style="background:#07080A"></span>#07080A</div>
+      <div class="tok"><span class="sw" style="background:#121418"></span>#121418</div>
+      <div class="tok"><span class="sw" style="background:#C6F24E"></span>#C6F24E</div>
+      <div class="tok"><span class="sw" style="background:#6EE7F9"></span>#6EE7F9</div>
+      <div class="tok"><span class="sw" style="background:#8A93A0"></span>#8A93A0</div>
+    </div>
+  </div>
+
+  <div class="board">
+
+    <!-- 01 onboarding -->
+    <div class="cell">
+      <div class="label">01 · Onboarding</div>
+      <div class="phone">
+        <div class="onb"><div class="orb"></div></div>
+        <div class="scroll">
+          <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><span class="b"></span></span></div>
+          <div class="pad" style="position:relative;z-index:2;padding-top:14px">
+            <div class="logo"><i></i>PULSE</div>
+          </div>
+          <div class="pad" style="position:relative;z-index:2;margin-top:120px">
+            <h2 class="h1s">Train like<br>you mean it.</h2>
+            <p class="sub" style="margin-top:14px;color:#B9C0CB">Book classes at your gym, follow your plan, and see the numbers move. No spreadsheet, no WhatsApp groups.</p>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:30px">
+              <div class="li" style="border-bottom:0;padding:0"><div class="ico">01</div><div><div class="t">Book a class in 10 seconds</div><div class="s">Live spots, no calls</div></div></div>
+              <div class="li" style="border-bottom:0;padding:0"><div class="ico">02</div><div><div class="t">A plan your trainer sets</div><div class="s">Sets, reps, rest — on your phone</div></div></div>
+              <div class="li" style="border-bottom:0;padding:0"><div class="ico">03</div><div><div class="t">Progress you can see</div><div class="s">Volume, streak, personal bests</div></div></div>
+            </div>
+          </div>
+          <div class="pad" style="position:absolute;left:0;right:0;bottom:34px;z-index:2">
+            <div class="btn">Get started</div>
+            <div class="btn btn-ghost" style="margin-top:10px">I already have an account</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 home -->
+    <div class="cell">
+      <div class="label">02 · Home</div>
+      <div class="phone">
+        <div class="scroll">
+          <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><span class="b"></span></span></div>
+          <div class="pad main" style="padding-top:10px">
+            <div class="row">
+              <div>
+                <div class="s">Good evening</div>
+                <div class="h2s">Ankit</div>
+              </div>
+              <div class="ico" style="border-radius:50%;width:42px;height:42px">AK</div>
+            </div>
+
+            <div class="glass" style="margin-top:22px;padding:18px;display:flex;align-items:center;gap:18px">
+              <div class="ring"><div class="in"><div class="big">12</div><div class="s">day streak</div></div></div>
+              <div>
+                <div class="t">Keep it going</div>
+                <div class="s" style="margin-top:4px">4 sessions this week.<br>Two more to hit your goal.</div>
+                <div class="chip on" style="margin-top:12px;height:28px;font-size:11.5px">78% weekly</div>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:26px">
+              <div class="h2s" style="font-size:17px">Today's session</div>
+              <div class="s">Push day</div>
+            </div>
+            <div class="glass" style="margin-top:12px;padding:16px 18px">
+              <div class="list">
+                <div class="li"><div class="ico">BP</div><div style="flex:1"><div class="t">Bench press</div><div class="s">4 × 8 · 60 kg</div></div><div class="s">—</div></div>
+                <div class="li"><div class="ico">OH</div><div style="flex:1"><div class="t">Overhead press</div><div class="s">3 × 10 · 35 kg</div></div><div class="s">—</div></div>
+                <div class="li" style="border-bottom:0"><div class="ico">DI</div><div style="flex:1"><div class="t">Incline dumbbell</div><div class="s">3 × 12 · 22 kg</div></div><div class="s">—</div></div>
+              </div>
+              <div class="btn" style="margin-top:16px;height:48px">Start workout</div>
+            </div>
+
+            <div class="row" style="margin-top:22px">
+              <div class="h2s" style="font-size:17px">Next class</div>
+              <div class="s">Today</div>
+            </div>
+            <div class="glass" style="margin-top:12px;padding:16px 18px;display:flex;align-items:center;gap:14px">
+              <div class="ico" style="width:46px;height:46px;border-radius:14px">7:00</div>
+              <div style="flex:1">
+                <div class="t">HIIT with Rahul</div>
+                <div class="s">Studio 2 · 45 min · 3 spots left</div>
+              </div>
+              <div class="chip" style="border-color:rgba(198,242,78,.5);color:var(--lime)">Booked</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+      <a class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
+    </div>
+      </div>
+    </div>
+
+    <!-- 03 classes -->
+    <div class="cell">
+      <div class="label">03 · Class booking</div>
+      <div class="phone">
+        <div class="scroll">
+          <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><span class="b"></span></span></div>
+          <div class="pad main" style="padding-top:10px">
+            <div class="h2s">Book a class</div>
+            <div style="display:flex;gap:8px;margin-top:16px;overflow:hidden">
+              <span class="chip on">Today</span><span class="chip">HIIT</span><span class="chip">Strength</span><span class="chip">Yoga</span>
+            </div>
+            <div class="list" style="margin-top:18px">
+              <div class="glass" style="padding:16px 18px;margin-bottom:12px">
+                <div class="row"><div class="t">HIIT</div><div class="chip" style="height:26px;font-size:11px;border-color:rgba(198,242,78,.5);color:var(--lime)">3 left</div></div>
+                <div class="s" style="margin-top:4px">7:00 PM · 45 min · Rahul</div>
+                <div class="row" style="margin-top:14px">
+                  <div class="s">Studio 2</div>
+                  <div class="btn" style="height:38px;padding:0 20px;font-size:13px;border-radius:12px;width:auto">Book</div>
+                </div>
+              </div>
+              <div class="glass" style="padding:16px 18px;margin-bottom:12px">
+                <div class="row"><div class="t">Strength basics</div><div class="chip" style="height:26px;font-size:11px">8 left</div></div>
+                <div class="s" style="margin-top:4px">8:15 PM · 60 min · Meera</div>
+                <div class="row" style="margin-top:14px">
+                  <div class="s">Main floor</div>
+                  <div class="btn" style="height:38px;padding:0 20px;font-size:13px;border-radius:12px;width:auto">Book</div>
+                </div>
+              </div>
+              <div class="glass" style="padding:16px 18px;margin-bottom:12px">
+                <div class="row"><div class="t">Yoga flow</div><div class="chip" style="height:26px;font-size:11px">Waitlist</div></div>
+                <div class="s" style="margin-top:4px">6:30 AM tomorrow · 50 min · Priya</div>
+                <div class="row" style="margin-top:14px">
+                  <div class="s">Studio 1</div>
+                  <div class="btn btn-ghost" style="height:38px;padding:0 18px;font-size:13px;border-radius:12px;width:auto">Join waitlist</div>
+                </div>
+              </div>
+              <div class="glass" style="padding:16px 18px">
+                <div class="row"><div class="t">Boxing</div><div class="chip" style="height:26px;font-size:11px">5 left</div></div>
+                <div class="s" style="margin-top:4px">7:30 AM tomorrow · 45 min · Imran</div>
+                <div class="row" style="margin-top:14px">
+                  <div class="s">Ring area</div>
+                  <div class="btn" style="height:38px;padding:0 20px;font-size:13px;border-radius:12px;width:auto">Book</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+      <a><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></a>
+      <a class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
+    </div>
+      </div>
+    </div>
+
+    <!-- 04 workout -->
+    <div class="cell">
+      <div class="label">04 · Active workout</div>
+      <div class="phone">
+        <div class="scroll">
+          <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><span class="b"></span></span></div>
+          <div class="pad main" style="padding-top:10px">
+            <div class="row"><div class="chip" style="height:30px">← Back</div><div class="s">34:12 elapsed</div></div>
+            <div class="h2s" style="margin-top:16px">Bench press</div>
+            <div class="s">Set 2 of 4 · rest 90 s</div>
+
+            <div class="glass" style="margin-top:18px;padding:22px;text-align:center">
+              <div class="s">Target</div>
+              <div style="font-family:var(--grot);font-size:52px;line-height:1;margin-top:6px">8 <span style="color:var(--muted);font-size:26px">×</span> 60<span style="font-size:22px;color:var(--muted)">kg</span></div>
+              <div class="row" style="margin-top:22px;gap:10px">
+                <div class="btn btn-ghost" style="flex:1;height:48px;font-size:14px">− 2.5</div>
+                <div class="btn" style="flex:1.4;height:48px;font-size:14px">Log set</div>
+                <div class="btn btn-ghost" style="flex:1;height:48px;font-size:14px">+ 2.5</div>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:24px"><div class="t">This session</div><div class="s">2 of 5 done</div></div>
+            <div class="list" style="margin-top:6px">
+              <div class="li"><div class="ico">✓</div><div style="flex:1"><div class="t">Bench press</div><div class="s">4 × 8 · 60 kg</div></div><div class="s" style="color:var(--lime)">Done</div></div>
+              <div class="li"><div class="ico" style="background:rgba(198,242,78,.14)">02</div><div style="flex:1"><div class="t">Overhead press</div><div class="s">3 × 10 · 35 kg</div></div><div class="s">Now</div></div>
+              <div class="li"><div class="ico">03</div><div style="flex:1"><div class="t">Incline dumbbell</div><div class="s">3 × 12 · 22 kg</div></div><div class="s">Next</div></div>
+              <div class="li"><div class="ico">04</div><div style="flex:1"><div class="t">Cable fly</div><div class="s">3 × 15 · 15 kg</div></div><div class="s">Next</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 progress -->
+    <div class="cell">
+      <div class="label">05 · Progress</div>
+      <div class="phone">
+        <div class="scroll">
+          <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><span class="b"></span></span></div>
+          <div class="pad main" style="padding-top:10px">
+            <div class="h2s">Progress</div>
+            <div class="s" style="margin-top:2px">Last 7 days</div>
+
+            <div class="glass" style="margin-top:18px;padding:20px">
+              <div class="row"><div class="t">Volume lifted</div><div class="s">12,480 kg</div></div>
+              <div class="bars" style="margin-top:18px">
+                <div style="height:42%"></div><div style="height:66%"></div><div class="dim" style="height:24%"></div>
+                <div style="height:80%"></div><div style="height:58%"></div><div class="dim" style="height:30%"></div>
+                <div style="height:92%"></div>
+              </div>
+              <div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            </div>
+
+            <div class="stat" style="margin-top:12px">
+              <div class="glass" style="padding:16px">
+                <div class="s">Sessions</div>
+                <div style="font-family:var(--grot);font-size:28px;margin-top:2px">18</div>
+                <div class="s" style="color:var(--lime)">+4 vs last month</div>
+              </div>
+              <div class="glass" style="padding:16px">
+                <div class="s">Personal best</div>
+                <div style="font-family:var(--grot);font-size:28px;margin-top:2px">85 kg</div>
+                <div class="s">Bench press</div>
+              </div>
+            </div>
+
+            <div class="glass" style="margin-top:12px;padding:18px">
+              <div class="row"><div class="t">Body weight</div><div class="s">71.4 kg</div></div>
+              <svg viewBox="0 0 300 70" style="width:100%;height:70px;margin-top:10px">
+                <polyline points="0,52 43,44 86,48 129,36 172,40 215,28 258,22 300,18"
+                          fill="none" stroke="#6EE7F9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="s">Down 1.8 kg in 6 weeks</div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+      <a><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></a>
+      <a class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
+    </div>
+      </div>
+    </div>
+
+    <!-- 06 profile -->
+    <div class="cell">
+      <div class="label">06 · Profile &amp; membership</div>
+      <div class="phone">
+        <div class="scroll">
+          <div class="status"><span>9:41</span><span class="dots"><span>●●●</span><span class="b"></span></span></div>
+          <div class="pad main" style="padding-top:10px">
+            <div class="row">
+              <div class="row" style="gap:14px">
+                <div class="ico" style="width:54px;height:54px;border-radius:50%;font-size:16px">AK</div>
+                <div><div class="t" style="font-size:16px">Ankit Kansal</div><div class="s">Member since Mar 2026</div></div>
+              </div>
+            </div>
+
+            <div class="glass" style="margin-top:20px;padding:20px;
+                 background:linear-gradient(140deg,rgba(198,242,78,.16),rgba(110,231,249,.08))">
+              <div class="row"><div class="chip on" style="height:26px;font-size:11px">PRO</div><div class="s">Renews 12 Jan</div></div>
+              <div style="font-family:var(--grot);font-size:24px;margin-top:14px">Unlimited classes</div>
+              <div class="s" style="margin-top:2px">₹1,999 / month · 3 sessions left this week</div>
+            </div>
+
+            <div class="list" style="margin-top:18px">
+              <div class="li"><div class="ico">PT</div><div style="flex:1"><div class="t">My trainer</div><div class="s">Rahul · Mon &amp; Thu, 7 PM</div></div><div class="s">›</div></div>
+              <div class="li"><div class="ico">PY</div><div style="flex:1"><div class="t">Payments</div><div class="s">UPI · autopay on</div></div><div class="s">›</div></div>
+              <div class="li"><div class="ico">NT</div><div style="flex:1"><div class="t">Notifications</div><div class="s">Class reminders on</div></div><div class="s">›</div></div>
+              <div class="li"><div class="ico">SP</div><div style="flex:1"><div class="t">Support</div><div class="s">Chat with the gym</div></div><div class="s">›</div></div>
+              <div class="li"><div class="ico">LO</div><div style="flex:1"><div class="t">Log out</div><div class="s">Ankit Kansal</div></div><div class="s">›</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="nav">
+      <a><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></a>
+      <a><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></a>
+      <a class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></a>
+    </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p style="margin-top:36px;font-size:12px;color:#6B7280;max-width:70ch">
+    Concept design, not a real product. Sample work by Kansal Studio — this sheet is the reference handed to the coding step, so colours, spacing and copy match the build.
+  </p>
+  <p style="font-size:11px;color:#4B5563">Sample B · v1 · 23 Dec 2026</p>
+</div>
+</body>
+</html>
